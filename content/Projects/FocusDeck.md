@@ -15,10 +15,12 @@ I wanted to read ten posts and stop at ten. I also wanted to teach X what to sho
 
 ## How it works
 
-- Pick a session size. Use `J` and `K` to navigate, `S` to bookmark, and `X` for "Not interested".
-- In [v1.0.2](https://github.com/makeavish/FocusDeck/releases/tag/v1.0.2), each post counts once. Scrolling within a post or leaving a tab in the background uses no extra views. Reloading a tab restores its session.
-- At the daily limit (100 posts by default), you can finish the current post and revisit posts from that session. New posts stay locked until local midnight.
+- Pick how many posts to read. Use `J` and `K` to navigate, `S` to bookmark, and `X` for "Not interested".
+- Each post counts once. Scrolling within a post or leaving a tab in the background uses no extra views. Reloading a tab restores its session.
+- At the daily limit (100 posts by default), you can finish the current post and revisit posts from that session. The count resets at local midnight.
 - Ads are hidden. You can let the Following tab scroll freely.
+
+[Version 1.0.4](https://github.com/makeavish/FocusDeck#whats-new) fixes the stuck **Start** prompt on X's redesigned feed in Zen and other browsers.
 
 ## Under the hood
 
