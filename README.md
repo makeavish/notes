@@ -12,8 +12,8 @@ Use the Node.js version in `.node-version` and npm 10.9.2 or newer. Run `npm ci`
 - Build the site in `public/` with `npx quartz build`.
 - For a manual Netlify upload, build with `NETLIFY=true npx quartz build`. Netlify treats paths as case-insensitive and sets this flag automatically on hosted builds. Other builds keep the old mixed-case links on case-sensitive hosts.
 - Run `npm run check` and `npm test` before opening a PR. Prettier leaves Obsidian notes alone so formatting code won't change note line breaks or update dates.
-- Use `npx quartz sync` to commit, pull and push changes on the current branch. The published branch is still `v4`.
-- Use `npx quartz upgrade` on a separate branch to pull upstream Quartz changes from `v5`.
+- Use `npx quartz sync` to commit, pull and push changes on the current branch. Netlify publishes `main`, the default branch, to [vishal.wtf](https://vishal.wtf).
+- Run `npx quartz upgrade` on a separate branch to pull changes from `upstream/v5`. Review the Netlify deploy preview before merging into `main`.
 
 Edit `quartz.config.yaml` for site settings and layout. The site inherits Quartz's defaults from `quartz.config.default.yaml`. The Explorer and Recent Updates callbacks and the crawler files are registered in `quartz.ts`.
 
