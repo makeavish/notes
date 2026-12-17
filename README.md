@@ -55,6 +55,8 @@ Episode notes should link back to their parent podcast note for graph navigation
 
 These conventions are for maintainers and should stay out of reader-facing index pages.
 
+- The inline Obsidian Base in `content/Recommendations/index.md` lists published recommendations newest first. Add a note in its category folder with a `title`, a `date` (YYYY-MM-DD), the `recommendation` tag, and a format tag (`book`, `blog`, `talk`, `podcast`, or `podcast-episode`).
+- Add `product`, `leadership`, or `life` to include the note in the corresponding topic views. Other topics still appear in All. Drafts and unlisted notes stay out of the Base.
 - Podcast recommendations are split into two kinds:
   - `podcast` for show-level recommendations
   - `podcast-episode` for specific episodes

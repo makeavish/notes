@@ -48,3 +48,60 @@ ul.section-ul > li.section-li > .section {
     }
   }
 }
+
+// The format links in the introduction already cover these folders.
+article.recommendations + .page-listing {
+  display: none;
+}
+
+article.recommendations {
+  a.internal {
+    color: color-mix(in srgb, var(--secondary) 65%, var(--dark));
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .bases-view-tabs {
+    gap: 0.375rem;
+    padding: 0.25rem 0;
+  }
+
+  .bases-view-tabs button {
+    font: inherit;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .bases-view-tabs button.is-active {
+    background: var(--dark);
+    border-color: var(--dark);
+    font-weight: 600;
+  }
+
+  .bases-view-meta,
+  .bases-list-separator {
+    display: none;
+  }
+
+  .bases-list-item {
+    border-top: 1px solid var(--lightgray);
+    padding: 0.875rem 0;
+    line-height: 1.4;
+  }
+
+  .bases-list-item-properties {
+    gap: 0.25rem 0.5rem;
+  }
+
+  .bases-list-property:first-child {
+    flex: 1 1 20rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bases-list-property:last-child {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
