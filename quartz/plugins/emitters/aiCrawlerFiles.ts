@@ -1,5 +1,6 @@
-import matter from "gray-matter"
-import { getDate } from "../../components/Date"
+import { h } from "preact"
+import { realDate } from "../../util/dates"
+import { isDraft } from "../builtins/drafts"
 import { QuartzEmitterPlugin } from "../types"
 import { FullSlug, joinSegments, simplifySlug } from "../../util/path"
 import { write } from "./helpers"
@@ -12,6 +13,7 @@ interface Options {
   enableLlmsTxt: boolean
   enableLlmsFullTxt: boolean
   emitMarkdownMirrors: boolean
+  emitLegacyMirrors: boolean
 }
 
 const defaultOptions: Options = {
@@ -19,10 +21,12 @@ const defaultOptions: Options = {
   enableLlmsTxt: true,
   enableLlmsFullTxt: true,
   emitMarkdownMirrors: true,
+  emitLegacyMirrors: true,
 }
 
 type PublishablePage = {
   slug: FullSlug
+  legacySlug?: FullSlug
   title: string
   description: string
   canonicalPath: string
@@ -33,23 +37,27 @@ type PublishablePage = {
   date?: Date
 }
 
-function isDraft(frontmatter: QuartzPluginData["frontmatter"]): boolean {
-  return frontmatter?.draft === true || frontmatter?.draft === "true"
-}
-
 function isPublishablePage(fileData: QuartzPluginData): boolean {
   const slug = fileData.slug
-  if (!slug) return false
+  // Quartz 5 also passes generated pages to emitters. Only mirror public source notes.
+  if (!slug || !fileData.filePath || fileData.unlisted || fileData.encrypted) return false
   if (slug === "404") return false
   if (slug.startsWith("tags/")) return false
   if (isDraft(fileData.frontmatter)) return false
   return true
 }
 
-function getMarkdownContent(value: unknown): string {
-  if (typeof value === "string") return value.trim()
-  if (value instanceof Uint8Array) return Buffer.from(value).toString().trim()
-  return String(value ?? "").trim()
+// AliasRedirects covers the old HTML URLs, but consumers of .md links need the file itself.
+function legacyMirrorSlug(data: QuartzPluginData): FullSlug | undefined {
+  const original = data.relativePath
+    ?.replace(/\.md$/, "")
+    .replace(/\s/g, "-")
+    .replace(/&/g, "-and-")
+    .replace(/%/g, "-percent")
+    .replace(/[?#]/g, "")
+  if (original && original !== data.slug && original.toLowerCase() === data.slug) {
+    return original as FullSlug
+  }
 }
 
 function toAbsoluteUrl(baseUrl: string, slugOrPath: string): string {
@@ -60,11 +68,7 @@ function toAbsoluteUrl(baseUrl: string, slugOrPath: string): string {
   return `https://${joinSegments(baseUrl, encodeURI(slugOrPath))}`
 }
 
-function toPages(
-  baseUrl: string,
-  defaultDateTypeCfg: Parameters<typeof getDate>[0],
-  content: ProcessedContent[],
-): PublishablePage[] {
+function toPages(baseUrl: string, content: ProcessedContent[]): PublishablePage[] {
   const pages: PublishablePage[] = []
 
   for (const [_tree, file] of content) {
@@ -74,14 +78,18 @@ function toPages(
     const canonicalPath = simplifySlug(slug)
     const canonicalUrl = toAbsoluteUrl(baseUrl, canonicalPath)
     const markdownUrl = toAbsoluteUrl(baseUrl, `${slug}.md`)
-    const markdownWithFrontmatter = getMarkdownContent(file.value)
-    const markdownWithoutFrontmatter = matter(markdownWithFrontmatter).content.trim()
+    const markdownWithFrontmatter = file.toString().trim()
+    // Quartz already parsed the YAML. Strip it without running another frontmatter parser.
+    const markdownWithoutFrontmatter = markdownWithFrontmatter
+      .replace(/^---[ \t]*\r?\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|$)/, "")
+      .trim()
     const title = file.data.frontmatter?.title ?? slug
     const description = file.data.description ?? ""
-    const date = getDate(defaultDateTypeCfg, file.data)
+    const date = realDate(file.data, file.data.defaultDateType)
 
     pages.push({
       slug,
+      legacySlug: legacyMirrorSlug(file.data),
       title,
       description,
       canonicalPath,
@@ -208,7 +216,7 @@ export const AICrawlerFiles: QuartzEmitterPlugin<Partial<Options>> = (userOpts) 
   ) {
     const cfg = ctx.cfg.configuration
     const baseUrl = cfg.baseUrl ?? "example.com"
-    const pages = toPages(baseUrl, cfg, content)
+    const pages = toPages(baseUrl, content)
 
     if (opts.enableRobotsTxt) {
       yield write({
@@ -239,18 +247,49 @@ export const AICrawlerFiles: QuartzEmitterPlugin<Partial<Options>> = (userOpts) 
 
     if (opts.emitMarkdownMirrors) {
       for (const page of pages) {
-        yield write({
-          ctx,
-          slug: page.slug,
-          ext: ".md",
-          content: page.markdownWithFrontmatter,
-        })
+        const content = page.markdownWithFrontmatter
+        yield write({ ctx, slug: page.slug, ext: ".md", content })
+        if (opts.emitLegacyMirrors && page.legacySlug) {
+          yield write({ ctx, slug: page.legacySlug, ext: ".md", content })
+        }
       }
     }
   }
 
   return {
     name: "AICrawlerFiles",
+    externalResources(ctx) {
+      const { baseUrl, pageTitle, locale } = ctx.cfg.configuration
+      const website = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: pageTitle,
+        url: `https://${baseUrl}`,
+        inLanguage: locale,
+      }).replace(/</g, "\\u003c")
+      return {
+        additionalHead: [
+          h("link", {
+            rel: "alternate",
+            type: "application/rss+xml",
+            title: "RSS Feed",
+            href: `https://${baseUrl}/index.xml`,
+          }),
+          (page) =>
+            h("meta", {
+              name: "robots",
+              content:
+                page.slug === "404" || page.unlisted || page.encrypted
+                  ? "noindex,nofollow"
+                  : "index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1",
+            }),
+          h("script", {
+            type: "application/ld+json",
+            dangerouslySetInnerHTML: { __html: website },
+          }),
+        ],
+      }
+    },
     emit: emitFiles,
     async *partialEmit(ctx, content, resources) {
       yield* emitFiles(ctx, content, resources)

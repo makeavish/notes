@@ -6,7 +6,7 @@ A growing collection of things worth your time across life, product, engineering
 
 Browse by category:
 
-1. [Podcasts](/Recommendations/Podcasts)
-2. [Talks](/Recommendations/Talks)
-3. [Blogs](/Recommendations/Blogs)
-4. [Books](/Recommendations/Books)
+1. [Podcasts](/recommendations/podcasts/)
+2. [Talks](/recommendations/talks/)
+3. [Blogs](/recommendations/blogs/)
+4. [Books](/recommendations/books/)

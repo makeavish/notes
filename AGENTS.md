@@ -1,4 +1,4 @@
-# AGENTS.md — Quartz 4 Digital Garden (vishal.wtf)
+# AGENTS.md — Quartz 5 Digital Garden (vishal.wtf)
 
 ## Build & Dev Commands
 
@@ -10,7 +10,7 @@
 
 ## Architecture
 
-- **Framework:** Quartz 4 (static site generator for Obsidian-style markdown notes)
+- **Framework:** Quartz 5 (static site generator for Obsidian-style markdown notes)
 - **Content:** `content/` — Markdown files with YAML frontmatter (Blog/, Notes/, Projects/, Life/, Recommendations/)
   - `content/Recommendations/` taxonomy:
     - Category landing: `content/Recommendations/index.md`
@@ -24,15 +24,16 @@
     - Avoid slop/fluff in recommendation metadata and copy (for example, do not use generic tags like `evergreen`)
     - Keep authoring/contribution guidance in docs (`README.md`, `AGENTS.md`), not reader-facing index pages
 - **Quartz core:** `quartz/` — TypeScript SSG engine (Preact components, unified/remark/rehype plugins)
-  - `quartz/components/` — Preact page components (Head, Explorer, Graph, Search, etc.)
-  - `quartz/plugins/` — Transformer, filter, and emitter plugins processing markdown→HTML
+  - `quartz/components/` — Page rendering, Head, component registry, and browser scripts
+  - `quartz/plugins/` — Built-ins, plugin loader, and the site's AI crawler emitter
+  - `@quartz-community/*` — npm plugins for Explorer, Graph, Search, and other components
   - `quartz/util/`, `quartz/styles/` — Shared utilities and SCSS styles
-- **Config:** `quartz.config.ts` (plugins, theme, site settings), `quartz.layout.ts` (page layout)
+- **Config:** `quartz.config.yaml` extends `quartz.config.default.yaml` for plugins, theme and layout. Site callbacks and custom emitters live in `quartz.ts`.
 
 ## Code Style
 
 - TypeScript (ESM, `"type": "module"`), Preact for components (not React)
 - Prettier for formatting; no semicolons or trailing commas enforced beyond prettier config
-- Imports: use `./quartz/` relative paths; plugins via `import * as Plugin`, components via `import * as Component`
+- Keep site overrides in `quartz.config.yaml` and `quartz.ts` so upstream defaults can be updated independently.
 - Content files: Markdown with YAML frontmatter (`title`, `date`, `tags`, `draft`, `noindex`)
-- Node >=22, npm >=10.9.2
+- Node >=22.22 (see `.node-version`), npm >=10.9.2. Install with `npm ci`.

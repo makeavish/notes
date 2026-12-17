@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+extends: default
+configuration:
+  pageTitle: Vishal's Home 🪴
+  baseUrl: vishal.wtf
+  theme:
+    colors:
+      lightMode:
+        light: "#f5f2e9"
+        lightgray: "#e0dcd3"
+        gray: "#b8b8b8"
+        dark: "#2b2b2b"
+        secondary: "#384b73"
+        tertiary: "#84a59d"
+      darkMode:
+        light: "#1a1915"
+        gray: "#646464"
+        darkgray: "#d4d4d4"
+        secondary: "#5d7da5"
+        tertiary: "#84a59d"
+plugins:
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    options:
+      strictLineBreaks: true
+  - source: "@quartz-community/note-properties"
+    enabled: false
+  - source: "@quartz-community/tag-list"
+    enabled: true
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/short-permalinks"
+    enabled: false
+  - source: "@quartz-community/search"
+    layout:
+      display: desktop-only
+  - source: "@quartz-community/reader-mode"
+    layout:
+      display: desktop-only
+  - source: "@quartz-community/table-of-contents"
+    layout:
+      display: desktop-only
+  - source: "@quartz-community/recent-notes"
+    enabled: true
+    options:
+      title: Recent Updates
+      limit: 3
+      showTags: false
+      hideTagPages: true
+    layout:
+      position: left
+      priority: 60
+      display: desktop-only
+layout:
+  byPageType:
+    folder:
+      exclude: [reader-mode, table-of-contents, backlinks, tag-list]
+      positions:
+        right: null
+    tag:
+      exclude: [reader-mode, table-of-contents, backlinks, tag-list]
+      positions:
+        right: null
