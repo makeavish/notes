@@ -36,4 +36,4 @@
 - Prettier for formatting; no semicolons or trailing commas enforced beyond prettier config
 - Keep site overrides in `quartz.config.yaml` and `quartz.ts` so upstream defaults can be updated independently.
 - Content files: Markdown with YAML frontmatter (`title`, `date`, `tags`, `draft`, `noindex`)
-- Node >=22.22 (see `.node-version`), npm >=10.9.2. Install with `npm ci`.
+- Use the Node.js version in `.node-version` and npm >=10.9.2. Install with `npm ci`.

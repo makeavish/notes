@@ -8,6 +8,7 @@ import { ContentIndexConfig, GlobalConfiguration } from "../../cfg"
 import { BuildCtx } from "../../util/ctx"
 import { escapeHTML } from "../../util/escape"
 import { i18n } from "../../i18n"
+import { legacySlug } from "../../util/legacySlug"
 import { FilePath, FullSlug, SimpleSlug, joinSegments, simplifySlug } from "../../util/path"
 import { ContentDetails, ContentIndexExtension, QuartzEmitterPlugin } from "../types"
 import { ProcessedContent, QuartzPluginData } from "../vfile"
@@ -243,13 +244,17 @@ export function generateRSSFeed(
 ): string {
   const base = cfg.baseUrl ?? ""
   const pageTitle = cfg.pageTitle ?? ""
-  const createURLEntry = (slug: SimpleSlug, content: ContentDetails): string => `<item>
+  const createURLEntry = (slug: SimpleSlug, content: ContentDetails): string => {
+    // Feed readers identify old items by GUID, independently of the new canonical link.
+    const guid = simplifySlug(legacySlug(content.filePath, content.slug) ?? content.slug)
+    return `<item>
     <title>${escapeHTML(content.title)}</title>
     <link>https://${joinSegments(base, encodeURI(slug))}</link>
-    <guid>https://${joinSegments(base, encodeURI(slug))}</guid>
+    <guid>https://${joinSegments(base, encodeURI(guid))}</guid>
     <description><![CDATA[ ${content.richContent ?? content.description} ]]></description>
     <pubDate>${content.date?.toUTCString()}</pubDate>
   </item>`
+  }
 
   // Pages without a date of their own (generated folder and tag pages, undated notes) carry the
   // build time, which is newer than every real date: sort them after dated pages, so they don't

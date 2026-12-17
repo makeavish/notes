@@ -871,6 +871,18 @@ describe("content index built-in", () => {
     assert.ok(!("date" in json.undated))
   })
 
+  test("RSS links to lowercase pages without changing the published Quartz 4 item IDs", () => {
+    const cfg = { baseUrl: "example.com", locale: "en-US" } as never
+    const idx = buildContentIndex(ctxWith([]), [
+      page("blog/high-agency", { relativePath: "Blog/High Agency.md" }),
+      page("blog/index", { relativePath: "Blog/index.md" }),
+    ])
+    const feed = generateRSSFeed(cfg, idx)
+    assert.ok(feed.includes("<link>https://example.com/blog/high-agency</link>"))
+    assert.ok(feed.includes("<guid>https://example.com/Blog/High-Agency</guid>"))
+    assert.ok(feed.includes("<guid>https://example.com/Blog/</guid>"))
+  })
+
   test("RSS lists dated pages before undated ones (folder and tag pages)", () => {
     const dated = (slug: string, iso: string) =>
       page(slug, { defaultDateType: "created", dates: { created: new Date(iso) } })

@@ -1,5 +1,6 @@
 import { h } from "preact"
 import { realDate } from "../../util/dates"
+import { legacySlug } from "../../util/legacySlug"
 import { isDraft } from "../builtins/drafts"
 import { QuartzEmitterPlugin } from "../types"
 import { FullSlug, joinSegments, simplifySlug } from "../../util/path"
@@ -47,19 +48,6 @@ function isPublishablePage(fileData: QuartzPluginData): boolean {
   return true
 }
 
-// AliasRedirects covers the old HTML URLs, but consumers of .md links need the file itself.
-function legacyMirrorSlug(data: QuartzPluginData): FullSlug | undefined {
-  const original = data.relativePath
-    ?.replace(/\.md$/, "")
-    .replace(/\s/g, "-")
-    .replace(/&/g, "-and-")
-    .replace(/%/g, "-percent")
-    .replace(/[?#]/g, "")
-  if (original && original !== data.slug && original.toLowerCase() === data.slug) {
-    return original as FullSlug
-  }
-}
-
 function toAbsoluteUrl(baseUrl: string, slugOrPath: string): string {
   if (slugOrPath === "/") {
     return `https://${baseUrl}`
@@ -89,7 +77,7 @@ function toPages(baseUrl: string, content: ProcessedContent[]): PublishablePage[
 
     pages.push({
       slug,
-      legacySlug: legacyMirrorSlug(file.data),
+      legacySlug: legacySlug(file.data.relativePath, slug),
       title,
       description,
       canonicalPath,

@@ -1,10 +1,12 @@
 import type { ExplorerOptions } from "@quartz-community/explorer"
 import type { RecentNotesOptions } from "@quartz-community/recent-notes"
+import { formatDate } from "./quartz/components/Date"
 import { componentRegistry } from "./quartz/components/registry"
 // @ts-expect-error Quartz bundles .inline.ts files as browser scripts.
 import gardenExplorer from "./quartz/components/scripts/gardenExplorer.inline"
 import { AICrawlerFiles } from "./quartz/plugins/emitters/aiCrawlerFiles"
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
+import { realDate } from "./quartz/util/dates"
 
 // Netlify treats paths as case-insensitive. A mixed-case redirect would shadow the real page.
 const preserveCaseAliases = process.env.NETLIFY !== "true"
@@ -35,6 +37,11 @@ componentRegistry.setOptionOverrides("@quartz-community/recent-notes", {
 const config = await loadQuartzConfig()
 config.plugins.transformers.push({
   name: "GardenExplorer",
+  // Format in the same time zone as the rendered article, even for readers overseas.
+  extendContentIndex({ fileData }) {
+    const date = realDate(fileData, fileData.defaultDateType)
+    if (date) return { explorerDate: formatDate(date, config.configuration.locale) }
+  },
   externalResources: () => ({
     js: [{ loadTime: "afterDOMReady", contentType: "inline", script: gardenExplorer }],
   }),
