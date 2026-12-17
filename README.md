@@ -2,13 +2,20 @@
 
 > “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
 
-This is Vishal's Digital Garden, powered by [Quartz](https://quartz.jzhao.xyz/).
+This is Vishal's Digital Garden, powered by [Quartz 5](https://quartz.jzhao.xyz/).
 
 ## Commands
 
-- **Build**: `npx quartz build --serve`
-- **Sync**: `npx quartz sync`
-- **Update Quartz**: `npx quartz update`
+Use the Node.js version in `.node-version` and npm 10.9.2 or newer. Run `npm ci` to install Quartz and its plugins.
+
+- Preview locally with `npx quartz build --serve`.
+- Build the site in `public/` with `npx quartz build`.
+- For a manual Netlify upload, build with `NETLIFY=true npx quartz build`. Netlify treats paths as case-insensitive and sets this flag automatically on hosted builds. Other builds keep the old mixed-case links on case-sensitive hosts.
+- Run `npm run check` and `npm test` before opening a PR. Prettier leaves Obsidian notes alone so formatting code won't change note line breaks or update dates.
+- Use `npx quartz sync` to commit, pull and push changes on the current branch. The published branch is still `v4`.
+- Use `npx quartz upgrade` on a separate branch to pull upstream Quartz changes from `v5`.
+
+Edit `quartz.config.yaml` for site settings and layout. The site inherits Quartz's defaults from `quartz.config.default.yaml`. The Explorer and Recent Updates callbacks and the crawler files are registered in `quartz.ts`.
 
 ## Content Structure
 

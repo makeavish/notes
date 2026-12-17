@@ -21,7 +21,6 @@ function makeCtx(outputDir: string): BuildCtx {
       enablePopovers: true,
       analytics: null,
       ignorePatterns: [],
-      defaultDateType: "modified",
       baseUrl: "vishal.wtf",
       locale: "en-US",
       theme: {
@@ -79,12 +78,14 @@ function makeCtx(outputDir: string): BuildCtx {
     cfg,
     allSlugs: [],
     allFiles: [],
+    virtualPages: [],
     incremental: false,
   }
 }
 
 function makeProcessedContent({
   slug,
+  relativePath = `${slug}.md`,
   title,
   markdown,
   description,
@@ -92,6 +93,7 @@ function makeProcessedContent({
   modified,
 }: {
   slug: string
+  relativePath?: string
   title: string
   markdown: string
   description?: string
@@ -102,8 +104,9 @@ function makeProcessedContent({
   const file = new VFile(markdown)
   file.data = {
     slug: slug as FullSlug,
-    filePath: `${slug}.md` as FilePath,
-    relativePath: `${slug}.md` as FilePath,
+    filePath: relativePath as FilePath,
+    relativePath: relativePath as FilePath,
+    defaultDateType: "modified",
     description: description ?? "",
     frontmatter: {
       title,
@@ -122,8 +125,9 @@ function makeProcessedContent({
   return [tree, file]
 }
 
-test("AICrawlerFiles emitter generates crawler files and markdown mirrors", async () => {
+test("AICrawlerFiles emitter generates crawler files and markdown mirrors", async (t) => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "quartz-ai-crawler-"))
+  t.after(() => fs.rm(tmpDir, { recursive: true, force: true }))
   const ctx = makeCtx(tmpDir)
   const resources: StaticResources = { css: [], js: [], additionalHead: [] }
   const emitter = AICrawlerFiles()
@@ -136,7 +140,8 @@ test("AICrawlerFiles emitter generates crawler files and markdown mirrors", asyn
       modified: new Date("2026-02-01T12:00:00.000Z"),
     }),
     makeProcessedContent({
-      slug: "Notes/cafe-é",
+      slug: "notes/cafe-é",
+      relativePath: "Notes/Cafe é?.md",
       title: "Cafe Note",
       markdown: "---\ntitle: Cafe Note\n---\nPublished body for robots and llms.",
       description: "Cafe entry.",
@@ -156,6 +161,16 @@ test("AICrawlerFiles emitter generates crawler files and markdown mirrors", asyn
       modified: new Date("2026-02-11T12:00:00.000Z"),
     }),
   ]
+  const hidden = {
+    unlisted: { unlisted: true },
+    encrypted: { encrypted: true },
+    virtual: { filePath: undefined },
+  }
+  for (const [slug, data] of Object.entries(hidden)) {
+    const note = makeProcessedContent({ slug, title: slug, markdown: "Excluded body." })
+    Object.assign(note[1].data, data)
+    content.push(note)
+  }
 
   const emitted = await emitter.emit(ctx, content, resources)
   if (Symbol.asyncIterator in emitted) {
@@ -170,7 +185,8 @@ test("AICrawlerFiles emitter generates crawler files and markdown mirrors", asyn
   const llmsTxt = await fs.readFile(path.join(tmpDir, "llms.txt"), "utf8")
   const llmsFullTxt = await fs.readFile(path.join(tmpDir, "llms-full.txt"), "utf8")
   const homeMirror = await fs.readFile(path.join(tmpDir, "index.md"), "utf8")
-  const noteMirror = await fs.readFile(path.join(tmpDir, "Notes", "cafe-é.md"), "utf8")
+  const noteMirror = await fs.readFile(path.join(tmpDir, "notes", "cafe-é.md"), "utf8")
+  const legacyMirror = await fs.readFile(path.join(tmpDir, "Notes", "Cafe-é.md"), "utf8")
 
   assert.match(robotsTxt, /^User-agent: \*$/m)
   assert.match(robotsTxt, /^Allow: \/$/m)
@@ -180,8 +196,10 @@ test("AICrawlerFiles emitter generates crawler files and markdown mirrors", asyn
   assert.ok(llmsTxt.includes("https://vishal.wtf/sitemap.xml"))
   assert.ok(llmsTxt.includes("may be indexed, summarized, and used for model training"))
 
-  assert.ok(llmsFullTxt.includes("https://vishal.wtf/Notes/cafe-%C3%A9"))
-  assert.ok(llmsFullTxt.includes("https://vishal.wtf/Notes/cafe-%C3%A9.md"))
+  assert.ok(llmsFullTxt.includes("https://vishal.wtf/notes/cafe-%C3%A9"))
+  assert.ok(llmsFullTxt.includes("https://vishal.wtf/notes/cafe-%C3%A9.md"))
+  assert.ok(!llmsFullTxt.includes("/Notes/Cafe-"))
+  assert.equal(legacyMirror, noteMirror)
   assert.ok(llmsFullTxt.includes("Published body for robots and llms."))
   assert.ok(!llmsFullTxt.includes("title: Cafe Note"))
   assert.ok(!llmsFullTxt.includes("This draft should not be published."))
@@ -192,5 +210,8 @@ test("AICrawlerFiles emitter generates crawler files and markdown mirrors", asyn
   await assert.rejects(fs.access(path.join(tmpDir, "Notes", "draft-note.md")))
   await assert.rejects(fs.access(path.join(tmpDir, "tags", "observability.md")))
 
-  await fs.rm(tmpDir, { recursive: true, force: true })
+  assert.ok(!llmsFullTxt.includes("Excluded body."))
+  for (const slug of Object.keys(hidden)) {
+    await assert.rejects(fs.access(path.join(tmpDir, `${slug}.md`)))
+  }
 })

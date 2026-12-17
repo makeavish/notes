@@ -14,11 +14,11 @@ For the past **4+ years**, I've been on an adventure at [SigNoz](https://signoz.
 
 This is my digital garden — a cozy corner of the internet where I share what I'm learning, building, and thinking about.
 
-1. **[Blog](/blog)** — Deep dives on observability, open source, product building, and lessons from the trenches
-2. **[Life](/life)** — Travels, reflections, and the beautiful chaos of everyday life.
-3. **[Notes](/notes)** — Learnings, unpolished thoughts, and explorations — my playground of ideas
-4. **[Recommendations](/Recommendations)** — Podcasts, podcast episodes, blogs, talks, and more across life, product, engineering, and leadership
-5. **[Projects](/Projects)** — Things I'm building — browser extensions, tools, and experiments
+1. **[Blog](/blog/)** — Deep dives on observability, open source, product building, and lessons from the trenches
+2. **[Life](/life/)** — Travels, reflections, and the beautiful chaos of everyday life.
+3. **[Notes](/notes/)** — Learnings, unpolished thoughts, and explorations — my playground of ideas
+4. **[Recommendations](/recommendations/)** — Podcasts, podcast episodes, blogs, talks, and more across life, product, engineering, and leadership
+5. **[Projects](/projects/)** — Things I'm building — browser extensions, tools, and experiments
 
 ### Some highlights from the journey 🚀
 

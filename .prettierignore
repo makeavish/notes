@@ -1,3 +1,7 @@
 public
 node_modules
 .quartz-cache
+
+# Obsidian notes use significant whitespace and Git modification dates.
+content/**/*.md
+.trash/

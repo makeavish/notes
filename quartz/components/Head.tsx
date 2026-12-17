@@ -4,7 +4,8 @@ import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/re
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { unescapeHTML } from "../util/escape"
-import { CustomOgImagesEmitterName } from "../plugins/emitters/ogImage"
+import { realDate } from "../util/dates"
+
 export default (() => {
   const Head: QuartzComponent = ({
     cfg,
@@ -26,59 +27,66 @@ export default (() => {
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
     const iconPath = joinSegments(baseDir, "static/icon.png")
-    const is404Page = fileData.slug === "404"
-    const robotsDirectives = is404Page
-      ? "noindex,nofollow"
-      : "index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1"
-    const canonicalPath = fileData.slug ? simplifySlug(fileData.slug) : "/"
-    const canonicalUrl =
-      cfg.baseUrl && !is404Page
-        ? `https://${joinSegments(cfg.baseUrl, encodeURI(canonicalPath))}`
-        : undefined
 
-    // Url of current page
-    const socialUrl = canonicalUrl ?? url.toString()
+    // The page's public URL, as the sitemap lists it: `folder/` for `folder/index`,
+    // no `index` for the home page, encoded.
+    const isNotFound = fileData.slug === "404"
+    const pageUrl = isNotFound
+      ? url.toString()
+      : joinSegments(url.toString(), encodeURI(simplifySlug(fileData.slug!)))
+    // Notes (not the home page, folder or tag pages) are articles.
+    const isArticle =
+      !isNotFound &&
+      fileData.relativePath !== undefined &&
+      fileData.slug !== "index" &&
+      !fileData.slug!.endsWith("/index") &&
+      !fileData.slug!.startsWith("tags/")
+    // Real dates only: a date no source gave is the build time (see util/dates), and an
+    // invalid `published:` gives none.
+    const published = isArticle ? realDate(fileData, "published")?.toISOString() : undefined
+    const modified = isArticle ? realDate(fileData, "modified")?.toISOString() : undefined
 
-    const usesCustomOgImage = ctx.cfg.plugins.emitters.some(
-      (e) => e.name === CustomOgImagesEmitterName,
-    )
+    const usesCustomOgImage = ctx.cfg.plugins.emitters.some((e) => e.name === "CustomOgImages")
+    // the Fonts plugin (configuration.fonts, on by default) loads the fonts itself
+    const fontsPluginOn = ctx.cfg.plugins.emitters.some((e) => e.name === "Fonts")
     const ogImageDefaultPath = `https://${cfg.baseUrl}/static/og-image.png`
-    const webSiteJsonLd =
-      cfg.baseUrl &&
-      JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: cfg.pageTitle,
-        url: `https://${cfg.baseUrl}`,
-        inLanguage: cfg.locale,
-      })
+
+    const coreStylesheet = css[0]?.content
+    const coreScript = js.find(
+      (r) => r.loadTime === "beforeDOMReady" && r.contentType === "external",
+    )
 
     return (
       <head>
         <title>{title}</title>
         <meta charSet="utf-8" />
-        {cfg.theme.cdnCaching && cfg.theme.fontOrigin === "googleFonts" && (
+        {coreStylesheet && <link rel="preload" href={coreStylesheet} as="style" />}
+        {coreScript && coreScript.contentType === "external" && (
+          <link rel="preload" href={coreScript.src} as="script" />
+        )}
+        {cfg.theme.cdnCaching && cfg.theme.fontOrigin === "googleFonts" && !fontsPluginOn && (
           <>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
-            <link rel="preconnect" href="https://fonts.gstatic.com" />
+            {/* Font files are fetched with CORS, so only a CORS connection is reused. */}
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
             <link rel="stylesheet" href={googleFontHref(cfg.theme)} />
             {cfg.theme.typography.title && (
               <link rel="stylesheet" href={googleFontSubsetHref(cfg.theme, cfg.pageTitle)} />
             )}
           </>
         )}
-        <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <meta name="og:site_name" content={cfg.pageTitle}></meta>
+        <meta property="og:site_name" content={cfg.pageTitle} />
         <meta property="og:title" content={title} />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={isArticle ? "article" : "website"} />
+        {published && <meta property="article:published_time" content={published} />}
+        {modified && <meta property="article:modified_time" content={modified} />}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta property="og:description" content={description} />
         <meta property="og:image:alt" content={description} />
-        <meta name="robots" content={robotsDirectives} />
 
         {!usesCustomOgImage && (
           <>
@@ -95,18 +103,15 @@ export default (() => {
         {cfg.baseUrl && (
           <>
             <meta property="twitter:domain" content={cfg.baseUrl}></meta>
-            <meta property="og:url" content={socialUrl}></meta>
-            <meta property="twitter:url" content={socialUrl}></meta>
+            <meta property="og:url" content={pageUrl}></meta>
+            <meta property="twitter:url" content={pageUrl}></meta>
+            {!isNotFound && <link rel="canonical" href={pageUrl} />}
           </>
         )}
 
-        {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
         <link rel="icon" href={iconPath} />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
-        {webSiteJsonLd && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: webSiteJsonLd }} />
-        )}
 
         {css.map((resource) => CSSResourceToStyleElement(resource, true))}
         {js

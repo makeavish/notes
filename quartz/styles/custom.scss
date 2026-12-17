@@ -1,3 +1,50 @@
-@use "./base.scss";
+@use "./variables.scss" as *;
 
-// put your custom CSS here!
+.explorer .nav-file-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  @media not all and ($mobile) {
+    .nav-file-title-content {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &::after {
+      content: attr(data-date);
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--darkgray);
+      white-space: nowrap;
+    }
+  }
+}
+
+@media all and ($mobile) {
+  .explorer.collapsed > .explorer-content {
+    transform: translateX(-105vw);
+    visibility: hidden !important;
+  }
+}
+
+ul.section-ul > li.section-li > .section {
+  grid-template-columns: fit-content(8em) 1fr auto;
+  align-items: baseline;
+
+  & > .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+    justify-content: flex-end;
+    padding: 0;
+    list-style: none;
+    margin: 0;
+
+    @media all and ($mobile) {
+      display: none;
+    }
+  }
+}
