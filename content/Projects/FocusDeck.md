@@ -7,31 +7,29 @@ tags:
   - open-source
 ---
 
-[FocusDeck](https://github.com/makeavish/FocusDeck) is a browser extension that turns the infinite X feed into a deck you step through one post at a time. Pick how many posts you want, read them, and the feed locks again.
+[FocusDeck](https://github.com/makeavish/FocusDeck) is a browser extension that shows your X feed one post at a time.
 
 ## Why I built this
 
-Social feeds are designed to keep you scrolling forever. I wanted to browse on purpose: see a few posts, save or skip each one, and get on with my day. FocusDeck adds that layer on top of X's own feed, so posts look exactly as they do on X.
+I wanted to read ten posts and stop at ten. I also wanted to teach X what to show me less often, so I made "Not interested" a single keystroke.
 
-I also wanted to train the algorithm. Instead of scrolling past posts I don't care about, I mark them "Not interested", so X learns what to stop showing me. Over time, the handful of posts I see each day are the ones I actually want.
+<a href="./focusdeck-session-start.png" data-no-popover="true" data-router-ignore>
+  <img src="./focusdeck-session-start.png" width="504" height="474" style="display: block; margin-inline: auto; height: auto" alt="FocusDeck’s session prompt with 10 posts selected and options for 20, 30 or a custom limit">
+</a>
 
 ## How it works
 
-- **Sessions.** The feed stays hidden until you start a session of 10, 20, 30, or a custom number of posts.
-- **One post at a time.** Only the focused post is visible. Move with `J`/`K`.
-- **Save or skip.** `S` bookmarks a post. `X` marks it "Not interested".
-- **Daily limit.** A cap across all sessions, 100 posts by default. It resets at midnight.
-- **A quieter X.** Ads are always hidden. You can also hide the sidebar and let the Following tab scroll freely.
+- Pick how many posts to read. Use `J` and `K` to navigate, `S` to bookmark, and `X` for "Not interested".
+- Each post counts once. Scrolling within a post or leaving a tab in the background uses no extra views. Reloading a tab restores its session.
+- At the daily limit (100 posts by default), you can finish the current post and revisit posts from that session. The count resets at local midnight.
+- Ads are hidden. You can let the Following tab scroll freely.
 
-Everything stays in your browser: no account, no network requests, no analytics.
+[Version 1.0.4](https://github.com/makeavish/FocusDeck#whats-new) fixes the stuck **Start** prompt on X's redesigned feed in Zen and other browsers.
 
 ## Under the hood
 
-TypeScript and Vite on WebExtensions MV3, with one codebase for Chrome and Firefox. It works on X today; adapters for Hacker News, Reddit, and LinkedIn are stubbed out for later.
+Chrome and Firefox share one TypeScript codebase. Settings and reading counts stay in your browser.
 
 ## Links
 
-- **Install for Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/focusdeck-intentional-fee/pnfjneofemgjgapbomggpgpkedocpibp?hl=en)
-- **Install for Firefox:** [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/focusdeck-intentional-feed/)
-- **Source:** [github.com/makeavish/FocusDeck](https://github.com/makeavish/FocusDeck)
-- **Docs:** [architecture](https://github.com/makeavish/FocusDeck/blob/main/docs/architecture.md) and [privacy policy](https://github.com/makeavish/FocusDeck/blob/main/docs/privacy-policy.md)
+[Chrome Web Store](https://chromewebstore.google.com/detail/focusdeck-intentional-fee/pnfjneofemgjgapbomggpgpkedocpibp?hl=en) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/focusdeck-intentional-feed/) · [Architecture](https://github.com/makeavish/FocusDeck/blob/main/docs/architecture.md) · [Privacy](https://github.com/makeavish/FocusDeck/blob/main/docs/privacy-policy.md)
