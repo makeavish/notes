@@ -13,6 +13,10 @@ tags:
 
 I wanted to read ten posts and stop at ten. I also wanted to teach X what to show me less often, so I made "Not interested" a single keystroke.
 
+<a href="./focusdeck-session-start.png" data-no-popover="true" data-router-ignore>
+  <img src="./focusdeck-session-start.png" width="504" height="474" style="display: block; margin-inline: auto; height: auto" alt="FocusDeck’s session prompt with 10 posts selected and options for 20, 30 or a custom limit">
+</a>
+
 ## How it works
 
 - Pick how many posts to read. Use `J` and `K` to navigate, `S` to bookmark, and `X` for "Not interested".
